@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>straton Protocol — Environmental Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   straton PROTOCOL — PITCH SITE
+   Design: Dark atmospheric sci-fi data terminal
+   Fonts: Syne (display) · DM Mono · Figtree (body)
+   ═══════════════════════════════════════════ */
+
+:root {
+  --blue:    #4A9EE8;
+  --purple:  #7B6CF6;
+  --dark:    #0D1120;
+  --dark2:   #1A1F36;
+  --cloud:   #EEF4FF;
+  --mid:     #6285EF;
+  --green:   #2FB870;
+  --white:   #FFFFFF;
+  --muted:   rgba(180,200,230,0.55);
+  --glass:   rgba(255,255,255,0.04);
+  --glass2:  rgba(255,255,255,0.07);
+  --border:  rgba(74,158,232,0.18);
+  --border2: rgba(74,158,232,0.08);
+  --mono:    'DM Mono', monospace;
+  --display: 'Syne', sans-serif;
+  --body:    'Figtree', sans-serif;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--body);
+  background: var(--dark);
+  color: var(--cloud);
+  overflow-x: hidden;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--dark); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ── GRID BACKGROUND TEXTURE ── */
+.grid-bg {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(rgba(74,158,232,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(74,158,232,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ── PARTICLE CANVAS (drawn by JS) ── */
+#particles { position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.6; }
+
+/* ════════════════════════
+   NAVIGATION
+   ════════════════════════ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px;
+  background: rgba(13,17,32,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border2);
+}
+.nav-logo img { height: 28px; display: block; }
+.nav-links { display: flex; gap: 32px; }
+.nav-links a {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  color: var(--muted); text-decoration: none; letter-spacing: .08em;
+  text-transform: uppercase; transition: color .2s;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--blue); }
+.nav-cta {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  color: #fff; background: var(--blue);
+  padding: 8px 20px; border-radius: 6px; text-decoration: none;
+  letter-spacing: .06em; text-transform: uppercase;
+  transition: all .2s; white-space: nowrap;
+}
+.nav-cta:hover { background: #5BADE8; transform: translateY(-1px); }
+
+/* ════════════════════════
+   SHARED LAYOUT
+   ════════════════════════ */
+section { position: relative; z-index: 2; }
+
+.section-wrap {
+  max-width: 1200px; margin: 0 auto; padding: 100px 48px;
+}
+.section-wrap.tight { padding: 80px 48px; }
+
+.eyebrow {
+  display: block;
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--blue);
+  margin-bottom: 10px;
+}
+.accent-bar {
+  width: 40px; height: 3px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--blue), var(--purple));
+  margin-bottom: 18px;
+}
+.section-title {
+  font-family: var(--display);
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 800; line-height: 1.1; letter-spacing: -.02em;
+  color: #fff; margin-bottom: 8px;
+}
+.section-title span { color: var(--blue); }
+.section-sub {
+  font-size: 15px; color: var(--muted);
+  max-width: 560px; line-height: 1.65; margin-bottom: 48px;
+}
+
+/* ── GLASS CARD ── */
+.glass-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 14px; padding: 28px;
+  backdrop-filter: blur(12px);
+  transition: all .3s;
+}
+.glass-card:hover { background: var(--glass2); border-color: rgba(74,158,232,0.3); transform: translateY(-3px); }
+
+/* ── PILLS ── */
+.pill {
+  display: inline-block;
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  letter-spacing: .08em; text-transform: uppercase;
+  padding: 5px 14px; border-radius: 100px; border: 1px solid;
+}
+.pill-blue   { color: var(--blue);   border-color: rgba(74,158,232,0.3);  background: rgba(74,158,232,0.08); }
+.pill-purple { color: var(--purple); border-color: rgba(123,108,246,0.3); background: rgba(123,108,246,0.08); }
+.pill-green  { color: var(--green);  border-color: rgba(47,184,112,0.3);  background: rgba(47,184,112,0.08); }
+
+/* ── METRIC BOX ── */
+.metric-box {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px; text-align: center;
+}
+.metric-box .m-num {
+  font-family: var(--display); font-size: 28px; font-weight: 800;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1; margin-bottom: 6px;
+}
+.metric-box .m-lbl {
+  font-family: var(--mono); font-size: 9px; color: var(--muted);
+  letter-spacing: .08em; text-transform: uppercase;
+}
+
+/* ── SCROLL REVEAL ── */
+.reveal {
+  opacity: 0; transform: translateY(28px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ════════════════════════
+   HERO
+   ════════════════════════ */
+#hero {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 120px 48px 80px;
+  text-align: center;
+  overflow: hidden;
+}
+.hero-glow {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -60%);
+  width: 700px; height: 500px; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(74,158,232,0.12) 0%, rgba(123,108,246,0.08) 40%, transparent 70%);
+  pointer-events: none;
+}
+.hero-symbol {
+  width: 100px; height: 100px; margin: 0 auto 28px; display: block;
+  animation: float 6s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-12px); }
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  color: var(--blue); letter-spacing: .1em; text-transform: uppercase;
+  border: 1px solid rgba(74,158,232,0.3); border-radius: 100px;
+  padding: 5px 14px; margin-bottom: 24px;
+  background: rgba(74,158,232,0.08);
+  animation: fadeUp .8s ease both;
+}
+.badge-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--green);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: .5; transform: scale(1.4); }
+}
+.hero h1 {
+  font-family: var(--display);
+  font-size: clamp(52px, 8vw, 96px);
+  font-weight: 800; line-height: 1.0; letter-spacing: -.03em;
+  color: #fff; margin-bottom: 10px;
+  animation: fadeUp .8s .15s ease both;
+}
+.hero h1 span {
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-family: var(--mono); font-size: 13px; font-weight: 400;
+  color: var(--blue); letter-spacing: .06em; text-transform: uppercase;
+  margin-bottom: 20px;
+  animation: fadeUp .8s .25s ease both;
+}
+.hero-desc {
+  font-size: 17px; font-weight: 300; color: var(--muted);
+  max-width: 620px; margin: 0 auto 40px; line-height: 1.7;
+  animation: fadeUp .8s .35s ease both;
+}
+.hero-pills {
+  display: flex; gap: 8px; justify-content: center;
+  flex-wrap: wrap; margin-bottom: 48px;
+  animation: fadeUp .8s .45s ease both;
+}
+.hero-ctas {
+  display: flex; gap: 14px; justify-content: center;
+  animation: fadeUp .8s .55s ease both;
+}
+.btn-primary {
+  font-family: var(--mono); font-size: 12px; font-weight: 500;
+  letter-spacing: .06em; text-transform: uppercase;
+  padding: 14px 32px; border-radius: 8px; text-decoration: none;
+  background: linear-gradient(135deg, var(--blue), var(--mid));
+  color: #fff; cursor: pointer;
+  transition: all .25s; box-shadow: 0 4px 24px rgba(74,158,232,0.3);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(74,158,232,0.4); }
+.btn-secondary {
+  font-family: var(--mono); font-size: 12px; font-weight: 500;
+  letter-spacing: .06em; text-transform: uppercase;
+  padding: 14px 32px; border-radius: 8px; text-decoration: none;
+  background: var(--glass); color: var(--cloud);
+  border: 1px solid var(--border); cursor: pointer;
+  transition: all .25s; backdrop-filter: blur(8px);
+}
+.btn-secondary:hover { background: var(--glass2); border-color: rgba(74,158,232,0.4); transform: translateY(-2px); }
+
+.hero-stats {
+  display: flex; margin-top: 72px;
+  border-top: 1px solid var(--border2);
+  animation: fadeUp .8s .65s ease both;
+}
+.hero-stat {
+  flex: 1; padding: 28px 0; text-align: center;
+  border-right: 1px solid var(--border2);
+}
+.hero-stat:last-child { border-right: none; }
+.hero-stat .num {
+  font-family: var(--display); font-size: 32px; font-weight: 800;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1; margin-bottom: 6px;
+}
+.hero-stat .lbl {
+  font-family: var(--mono); font-size: 9px; color: var(--muted);
+  letter-spacing: .1em; text-transform: uppercase;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ════════════════════════
+   INTRO
+   ════════════════════════ */
+#intro { background: linear-gradient(180deg, var(--dark) 0%, var(--dark2) 100%); }
+
+.intro-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 64px; align-items: start;
+}
+.intro-text p {
+  font-size: 16px; line-height: 1.75;
+  color: rgba(200,216,238,0.85);
+  margin-bottom: 24px;
+}
+.intro-pillars {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+}
+.pillar-card {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px; transition: all .3s;
+}
+.pillar-card:hover { background: var(--glass2); transform: translateY(-2px); }
+.pillar-icon {
+  width: 38px; height: 38px; border-radius: 8px; margin-bottom: 12px;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+.pillar-card h4 { font-family: var(--display); font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+.pillar-card p  { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+/* ════════════════════════
+   PROBLEM
+   ════════════════════════ */
+#problem { background: var(--dark); }
+
+.problem-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-bottom: 24px; }
+.problem-card {
+  border-radius: 14px; padding: 28px; border: 1px solid; transition: all .3s;
+}
+.problem-card:hover { transform: translateY(-4px); }
+.problem-card .p-emoji { font-size: 32px; margin-bottom: 14px; }
+.problem-card h3 { font-family: var(--display); font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+.problem-card p  { font-size: 13px; line-height: 1.6; color: var(--muted); }
+.p-red    { background: rgba(255,107,122,0.06); border-color: rgba(255,107,122,0.25); }
+.p-red h3 { color: #FF8A94; }
+.p-gold    { background: rgba(255,186,77,0.06); border-color: rgba(255,186,77,0.25); }
+.p-gold h3 { color: #FFBA4D; }
+.p-purple    { background: rgba(123,108,246,0.06); border-color: rgba(123,108,246,0.3); }
+.p-purple h3 { color: var(--purple); }
+
+.insight-box {
+  background: rgba(74,158,232,0.06); border: 1px solid rgba(74,158,232,0.2);
+  border-radius: 12px; padding: 20px 24px;
+  display: flex; align-items: flex-start; gap: 16px;
+}
+.insight-box .icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+.insight-box p { font-size: 14px; color: var(--cloud); line-height: 1.65; }
+.insight-box strong { color: var(--blue); }
+
+/* ════════════════════════
+   HOW IT WORKS
+   ════════════════════════ */
+#how { background: linear-gradient(180deg, var(--dark) 0%, var(--dark2) 60%, var(--dark) 100%); }
+
+.steps-row {
+  display: flex; gap: 0; align-items: stretch;
+  margin-bottom: 48px; border-radius: 14px;
+  border: 1px solid var(--border); background: var(--glass);
+}
+.step {
+  flex: 1; padding: 28px 18px; text-align: center; position: relative;
+}
+.step:not(:last-child)::after {
+  content: ''; position: absolute; right: -1px; top: 25%; bottom: 25%;
+  width: 1px; background: var(--border);
+}
+.step-num {
+  font-family: var(--mono); font-size: 9px; color: var(--muted);
+  letter-spacing: .1em; text-transform: uppercase; margin-bottom: 12px;
+}
+.step-icon {
+  width: 52px; height: 52px; border-radius: 12px; margin: 0 auto 14px;
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+  background: linear-gradient(135deg, rgba(74,158,232,0.15), rgba(123,108,246,0.15));
+  border: 1px solid rgba(74,158,232,0.2);
+}
+.step h4 { font-family: var(--display); font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.step p  { font-size: 12px; color: var(--muted); line-height: 1.55; }
+
+.tiers-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+.tier-card {
+  border-radius: 14px; padding: 24px; border: 1px solid;
+  position: relative; overflow: hidden; transition: all .3s;
+}
+.tier-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+.tier-card:hover { transform: translateY(-4px); }
+.tier-grey   { background: rgba(154,160,176,0.06); border-color: rgba(154,160,176,0.2); }
+.tier-grey::before { background: #9AA0B0; }
+.tier-blue   { background: rgba(74,158,232,0.06);  border-color: rgba(74,158,232,0.25); }
+.tier-blue::before { background: var(--blue); }
+.tier-green  { background: rgba(47,184,112,0.06);  border-color: rgba(47,184,112,0.25); }
+.tier-green::before { background: var(--green); }
+.tier-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+.tier-header { display: flex; align-items: center; margin-bottom: 12px; }
+.tier-card h4 { font-family: var(--display); font-size: 14px; font-weight: 700; }
+.tier-card p  { font-size: 12.5px; color: var(--muted); line-height: 1.55; margin-bottom: 14px; }
+.tier-tag {
+  font-family: var(--mono); font-size: 9px; font-weight: 500;
+  letter-spacing: .08em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 100px; border: 1px solid;
+}
+
+/* ════════════════════════
+   MARKET
+   ════════════════════════ */
+#market { background: var(--dark); }
+
+.market-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; }
+.market-bars { display: flex; flex-direction: column; gap: 22px; margin-bottom: 32px; }
+.market-bar-item { display: flex; gap: 14px; align-items: flex-start; }
+.bar-swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; margin-top: 4px; }
+.bar-label { font-family: var(--display); font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+.bar-desc  { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.why-now-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.why-card {
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 10px; padding: 16px;
+}
+.why-card .why-icon { font-size: 18px; margin-bottom: 6px; }
+.why-card h5 { font-size: 12px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+.why-card p  { font-size: 11px; color: var(--muted); line-height: 1.45; }
+.metrics-strip { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-top: 48px; }
+
+/* ════════════════════════
+   COMPETITOR TABLE
+   ════════════════════════ */
+#competitor { background: linear-gradient(180deg, var(--dark2), var(--dark)); }
+
+.comp-table-wrap {
+  overflow-x: auto; border-radius: 14px; border: 1px solid var(--border);
+}
+table.comp {
+  width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 800px;
+}
+table.comp thead th {
+  background: rgba(74,158,232,0.1); padding: 13px 16px;
+  text-align: left; font-family: var(--mono); font-size: 10px;
+  font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--blue); border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+table.comp thead th.straton-col { background: rgba(74,158,232,0.15); }
+table.comp tbody tr { transition: background .2s; }
+table.comp tbody tr:hover { background: rgba(255,255,255,0.03); }
+table.comp tbody tr:not(:last-child) td { border-bottom: 1px solid rgba(255,255,255,0.05); }
+table.comp td {
+  padding: 12px 16px; color: rgba(200,216,238,0.8);
+  vertical-align: top; line-height: 1.4;
+}
+table.comp td.row-label {
+  font-weight: 600; color: var(--muted); font-family: var(--mono);
+  font-size: 10px; letter-spacing: .06em; text-transform: uppercase;
+  white-space: nowrap;
+}
+table.comp td.straton-col { color: var(--blue); font-weight: 500; background: rgba(74,158,232,0.04); }
+table.comp tr.highlight-row td { background: rgba(123,108,246,0.06); }
+.c-check { color: #4fdc8a; font-weight: 700; }
+.c-cross { color: #ff6b7a; font-weight: 700; }
+.c-star  { color: var(--blue); font-weight: 700; }
+.c-warn  { color: #ffba4d; }
+.comp-note { font-size: 11px; color: var(--muted); margin-top: 14px; font-family: var(--mono); }
+
+/* ════════════════════════
+   TECH STRUCTURE
+   ════════════════════════ */
+#tech { background: var(--dark); }
+
+.tech-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.layers { display: flex; flex-direction: column; gap: 4px; }
+.layer {
+  border-radius: 10px; padding: 18px 20px;
+  border-left: 3px solid; border-top: 1px solid;
+  border-right: 1px solid; border-bottom: 1px solid;
+  transition: all .2s;
+}
+.layer:hover { transform: translateX(4px); }
+.l-eyebrow {
+  font-family: var(--mono); font-size: 9px; font-weight: 500;
+  letter-spacing: .1em; text-transform: uppercase; margin-bottom: 4px;
+}
+.layer h4 { font-family: var(--display); font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.layer p  { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+.layer-connector { width: 2px; height: 8px; margin-left: 20px; opacity: .35; }
+.layer-blue   { border-color: rgba(74,158,232,0.3);  background: rgba(74,158,232,0.05); }
+.layer-blue   .l-eyebrow { color: var(--blue); }
+.layer-mid    { border-color: rgba(98,133,239,0.3);  background: rgba(98,133,239,0.05); }
+.layer-mid    .l-eyebrow { color: var(--mid); }
+.layer-purple { border-color: rgba(123,108,246,0.3); background: rgba(123,108,246,0.05); }
+.layer-purple .l-eyebrow { color: var(--purple); }
+.layer-dark   { border-color: rgba(180,200,230,0.15); background: rgba(255,255,255,0.03); }
+.layer-dark   .l-eyebrow { color: var(--muted); }
+.tech-right { display: flex; flex-direction: column; gap: 16px; }
+.tech-card {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px;
+}
+.tech-card h4 { font-family: var(--display); font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.tech-card p  { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+.spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.spec-item   { font-size: 11px; }
+.spec-key    { color: var(--blue); font-weight: 600; }
+.spec-val    { color: var(--muted); }
+
+/* ════════════════════════
+   GTM STRATEGY
+   ════════════════════════ */
+#gtm { background: linear-gradient(180deg, var(--dark2), var(--dark)); }
+
+.gtm-phases { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 36px; }
+.phase-card {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 14px; padding: 22px;
+  border-top: 3px solid; transition: all .3s;
+}
+.phase-card:hover { transform: translateY(-4px); background: var(--glass2); }
+.phase-num {
+  font-family: var(--mono); font-size: 10px; color: var(--muted);
+  letter-spacing: .1em; margin-bottom: 10px;
+}
+.phase-track {
+  display: inline-block; font-family: var(--mono); font-size: 9px;
+  font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 100px; border: 1px solid; margin-bottom: 12px;
+}
+.phase-card h4 { font-family: var(--display); font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.phase-card .phase-target { font-family: var(--mono); font-size: 13px; font-weight: 500; margin-bottom: 10px; }
+.phase-card p  { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 8px; }
+.phase-card ul { list-style: none; }
+.phase-card ul li { font-size: 11.5px; color: var(--muted); padding: 3px 0; }
+.phase-card ul li::before { content: "▸ "; color: inherit; }
+.gtm-metrics { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+
+/* ════════════════════════
+   BUSINESS MODEL
+   ════════════════════════ */
+#bizmodel { background: var(--dark); }
+
+.biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.rev-streams { display: flex; flex-direction: column; gap: 12px; }
+.rev-stream {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 16px; border-radius: 10px; border: 1px solid; transition: all .25s;
+}
+.rev-stream:hover { transform: translateX(4px); }
+.rev-icon {
+  font-size: 20px; flex-shrink: 0; width: 40px; height: 40px;
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+}
+.rev-stream h4 { font-family: var(--display); font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+.rev-stream p  { font-size: 12px; color: var(--muted); line-height: 1.45; }
+.rev-blue   { background: rgba(74,158,232,0.06);  border-color: rgba(74,158,232,0.2); }
+.rev-green  { background: rgba(47,184,112,0.06);  border-color: rgba(47,184,112,0.2); }
+.rev-purple { background: rgba(123,108,246,0.06); border-color: rgba(123,108,246,0.2); }
+.rev-mid    { background: rgba(98,133,239,0.06);  border-color: rgba(98,133,239,0.2); }
+.rev-gold   { background: rgba(255,186,77,0.06);  border-color: rgba(255,186,77,0.2); }
+
+.token-panel { display: flex; flex-direction: column; gap: 16px; }
+.flywheel {
+  background: rgba(123,108,246,0.08); border: 1px solid rgba(123,108,246,0.25);
+  border-radius: 12px; padding: 20px;
+}
+.flywheel h4 {
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px;
+}
+.fw-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.fw-item {
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  letter-spacing: .04em; padding: 4px 10px; border-radius: 5px; white-space: nowrap;
+}
+.fw-arrow { color: var(--muted); font-size: 12px; }
+.fw-blue   { background: rgba(74,158,232,0.15);  color: var(--blue); }
+.fw-purple { background: rgba(123,108,246,0.15); color: var(--purple); }
+.fw-green  { background: rgba(47,184,112,0.15);  color: var(--green); }
+.token-details { display: flex; flex-direction: column; gap: 8px; }
+.td-row {
+  display: flex; justify-content: space-between; font-size: 12.5px;
+  padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.td-row:last-child { border-bottom: none; }
+.td-key { color: var(--muted); font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+.td-val { color: #fff; font-weight: 500; text-align: right; max-width: 55%; font-size: 12px; }
+.ambios-lesson {
+  background: rgba(47,184,112,0.06); border: 1px solid rgba(47,184,112,0.25);
+  border-radius: 10px; padding: 16px;
+}
+.ambios-lesson h5 { font-size: 12px; font-weight: 700; color: var(--green); margin-bottom: 5px; }
+.ambios-lesson p  { font-size: 11.5px; color: rgba(100,200,140,0.75); line-height: 1.5; }
+
+/* ════════════════════════
+   ROADMAP
+   ════════════════════════ */
+#roadmap { background: linear-gradient(180deg, var(--dark2), var(--dark)); }
+
+.roadmap-grid {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 20px; position: relative; margin-top: 60px;
+}
+.roadmap-grid::before {
+  content: ''; position: absolute; top: -24px; left: 60px; right: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--purple), var(--blue), rgba(74,158,232,0.1));
+}
+.rm-card {
+  background: rgba(238,244,255,0.03); border: 1px solid rgba(238,244,255,0.1);
+  border-radius: 14px; padding: 24px; position: relative; transition: all .3s;
+}
+.rm-card:hover { background: rgba(238,244,255,0.06); transform: translateY(-4px); }
+.rm-dot {
+  position: absolute; top: -48px; left: 50%; transform: translateX(-50%);
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-size: 11px; font-weight: 800; color: #fff;
+}
+.rm-quarter {
+  font-family: var(--mono); font-size: 9px; color: var(--muted);
+  letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px;
+}
+.rm-card h4 { font-family: var(--display); font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+.rm-card ul { list-style: none; }
+.rm-card ul li { font-size: 12px; color: var(--muted); padding: 3px 0; display: flex; gap: 6px; }
+.rm-card ul li::before { content: "▸"; flex-shrink: 0; }
+.rm-milestone {
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase;
+  padding: 5px 10px; border-radius: 5px; display: inline-block; margin-top: 12px;
+}
+
+/* ════════════════════════
+   FUNDRAISING
+   ════════════════════════ */
+#fundraising { background: var(--dark); }
+
+.fund-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.alloc-bar { display: flex; height: 18px; border-radius: 9px; overflow: hidden; margin: 16px 0; }
+.alloc-items { display: flex; flex-direction: column; gap: 10px; }
+.alloc-item {
+  display: flex; align-items: center;
+  justify-content: space-between; font-size: 13px;
+}
+.alloc-left { display: flex; align-items: center; gap: 10px; }
+.alloc-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+.alloc-amount { color: #fff; font-weight: 600; font-family: var(--mono); font-size: 12px; }
+.alloc-pct { color: var(--muted); font-family: var(--mono); font-size: 11px; margin-left: 6px; }
+.fund-totals { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; }
+.fund-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; border-radius: 8px;
+}
+.fund-row.primary   { background: rgba(74,158,232,0.1);  border: 1px solid rgba(74,158,232,0.2); }
+.fund-row.secondary { background: rgba(123,108,246,0.1); border: 1px solid rgba(123,108,246,0.2); }
+.fund-row .fund-label { font-size: 13px; color: var(--muted); }
+.fund-row .fund-val { font-family: var(--display); font-size: 16px; font-weight: 800; }
+.fund-row.primary   .fund-val { color: var(--blue); }
+.fund-row.secondary .fund-val { color: var(--purple); }
+.goals-panel { display: flex; flex-direction: column; gap: 12px; }
+.goal-card {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px;
+}
+.goal-card h4 { font-family: var(--display); font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.goal-card .goal-arrow { font-size: 12px; color: var(--blue); margin-bottom: 6px; }
+.goal-card p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+/* ════════════════════════
+   TEAM
+   ════════════════════════ */
+#team { background: linear-gradient(180deg, var(--dark2), var(--dark)); }
+
+.team-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-bottom: 24px; }
+.team-card {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 14px; padding: 28px; text-align: center; transition: all .3s;
+}
+.team-card:hover { background: var(--glass2); transform: translateY(-4px); }
+.team-avatar {
+  width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-size: 18px; font-weight: 800; color: #fff;
+}
+.team-card h4 { font-family: var(--display); font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.team-role {
+  font-family: var(--mono); font-size: 10px; color: var(--blue);
+  letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px;
+}
+.team-card p { font-size: 12px; color: var(--muted); line-height: 1.55; }
+.advisor-box {
+  background: rgba(74,158,232,0.06); border: 1px solid rgba(74,158,232,0.18);
+  border-radius: 12px; padding: 20px 24px;
+}
+.advisor-box h4 { font-family: var(--display); font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+.advisor-box p  { font-size: 13px; color: var(--muted); }
+
+/* ════════════════════════
+   CLOSING
+   ════════════════════════ */
+#closing {
+  background: linear-gradient(180deg, var(--dark) 0%, var(--dark2) 100%);
+  min-height: 80vh; display: flex; align-items: center;
+  justify-content: center; text-align: center;
+  position: relative; overflow: hidden;
+}
+.closing-glow {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px; height: 400px;
+  background: radial-gradient(ellipse, rgba(123,108,246,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+.closing-inner { position: relative; z-index: 2; padding: 80px 48px; }
+.closing-inner h2 {
+  font-family: var(--display); font-size: clamp(36px, 5vw, 60px);
+  font-weight: 800; line-height: 1.1; letter-spacing: -.02em;
+  color: #fff; margin-bottom: 10px;
+}
+.closing-inner h2 span { color: var(--blue); }
+.closing-inner > p { font-size: 15px; color: var(--muted); margin: 16px 0 36px; }
+.contact-card {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 14px; padding: 28px 40px; display: inline-block;
+  backdrop-filter: blur(12px); margin-bottom: 32px;
+}
+.contact-card a { color: #fff; text-decoration: none; font-size: 18px; font-weight: 600; }
+.contact-card a:hover { color: var(--blue); }
+.contact-card .c-sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.closing-pills { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* ════════════════════════
+   FOOTER
+   ════════════════════════ */
+footer {
+  background: var(--dark); border-top: 1px solid var(--border2);
+  padding: 24px 48px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .06em;
+}
+
+/* ════════════════════════
+   RESPONSIVE
+   ════════════════════════ */
+@media (max-width: 960px) {
+  .intro-grid, .market-grid, .tech-grid, .biz-grid, .fund-grid { grid-template-columns: 1fr; }
+  .problem-grid, .tiers-grid, .team-grid { grid-template-columns: 1fr 1fr; }
+  .gtm-phases, .roadmap-grid, .metrics-strip { grid-template-columns: 1fr 1fr; }
+  nav { padding: 0 24px; }
+  .nav-links { display: none; }
+  .section-wrap { padding: 72px 24px; }
+  #hero { padding: 100px 24px 60px; }
+  .hero-stats { flex-wrap: wrap; }
+  .hero-stat { min-width: 50%; }
+}
+@media (max-width: 600px) {
+  .problem-grid, .tiers-grid, .team-grid,
+  .gtm-phases, .roadmap-grid, .metrics-strip { grid-template-columns: 1fr; }
+  .steps-row { flex-direction: column; }
+  .step:not(:last-child)::after { display: none; }
+  .intro-pillars { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 8px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- LAYER 0: grid texture (CSS, no image needed) -->
+<div class="grid-bg"></div>
+
+<!-- LAYER 1: animated particles (drawn by JS onto canvas below) -->
+<canvas id="particles"></canvas>
+
+<!-- ══════════════════════════════════
+     NAVIGATION
+     ══════════════════════════════════ -->
+<nav>
+  <div class="nav-logo">
+    <!-- images/logo_dark.png lives in the same folder as this file -->
+    <img src="images/logo_dark.png" alt="straton Protocol">
+  </div>
+  <div class="nav-links">
+    <a href="#intro">Overview</a>
+    <a href="#how">How It Works</a>
+    <a href="#market">Market</a>
+    <a href="#competitor">vs Competitors</a>
+    <a href="#tech">Tech</a>
+    <a href="#gtm">GTM</a>
+    <a href="#fundraising">Fundraising</a>
+  </div>
+  <a href="#closing" class="nav-cta">Get In Touch</a>
+</nav>
+
+<!-- ══════════════════════════════════
+     HERO
+     ══════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-glow"></div>
+  <div style="width:100%;max-width:900px;margin:0 auto;position:relative;z-index:2;">
+    <!-- images/symbol.png -->
+    <img src="images/symbol.png" class="hero-symbol" alt="straton Symbol">
+    <div class="hero-badge"><span class="badge-dot"></span>Solana Bootcamp APAC 2026 ·</div>
+    <h1>STRA<span>TON</span></h1>
+    <p class="hero-sub">Environmental Intelligence Protocol</p>
+    <p class="hero-desc">The world's first tiered-trust air quality &amp; weather DePIN on Solana. Aggregate. Verify. Reward. Monetize.</p>
+    <div class="hero-pills">
+      <span class="pill pill-blue">DePIN</span>
+      <span class="pill pill-blue">Air Quality</span>
+      <span class="pill pill-blue">Weather Data</span>
+      <span class="pill pill-purple">Real Estate Oracle</span>
+      <span class="pill pill-purple">Insurance Feeds</span>
+      <span class="pill pill-green">Solana Native</span>
+    </div>
+    <div class="hero-ctas">
+      <a href="#intro" class="btn-primary">Read the Deck</a>
+      <a href="#fundraising" class="btn-secondary">Pre-Seed Round Open</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">250K+</div><div class="lbl">Existing PWS Stations</div></div>
+      <div class="hero-stat"><div class="num">$40B</div><div class="lbl">Env Data Market 2030</div></div>
+      <div class="hero-stat"><div class="num">0</div><div class="lbl">Competing Solana AQ DePIN</div></div>
+      <div class="hero-stat"><div class="num">$650K</div><div class="lbl">Pre-Seed Raise</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     OVERVIEW / INTRO
+     ══════════════════════════════════ -->
+<section id="intro">
+  <div class="section-wrap">
+    <div class="reveal">
+      <span class="eyebrow">Overview</span>
+      <div class="accent-bar"></div>
+      <h2 class="section-title">Why STRATON. <span>Why now.</span></h2>
+    </div>
+    <div class="intro-grid reveal" style="margin-top:40px;">
+      <div class="intro-text">
+        <p>Air quality and weather data is one of the most collected — and most exploited — resources on the planet. Over 250,000 personal sensor stations worldwide push real-time environmental readings to centralized platforms every single day, for free, while those platforms quietly monetize that same data through enterprise API contracts worth hundreds of millions annually. The contributors who make this data possible receive nothing: no revenue share, no ownership, no transparency about how their readings are used or sold.</p>
+        <p>STRATON is the protocol layer that changes this. Built natively on Solana, straton aggregates existing sensors from any manufacturer into a three-tier trust network — where data quality is visible, verifiable, and priced accordingly on-chain. Contributors earn $STRAT tokens for every verified submission. Enterprises pay for what they actually need: hyperlocal, certified environmental data for real estate due diligence, parametric insurance underwriting, and climate intelligence. We are not building another generic data marketplace. We are building the environmental oracle the next decade of AI, real estate, and insurance products will depend on.</p>
+      </div>
+      <div class="intro-pillars">
+        <div class="pillar-card">
+          <div class="pillar-icon" style="background:rgba(74,158,232,0.15);">🌐</div>
+          <h4 style="color:var(--blue);">Aggregate</h4>
+          <p>250K+ existing stations on-chain. Zero hardware barrier. Instant global density.</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-icon" style="background:rgba(98,133,239,0.15);">🏅</div>
+          <h4 style="color:var(--mid);">Verify</h4>
+          <p>Three-tier on-chain trust. Data quality visible, staked, and priced accordingly.</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-icon" style="background:rgba(123,108,246,0.15);">🪙</div>
+          <h4 style="color:var(--purple);">Reward</h4>
+          <p>$STRAT token for every verified submission. Higher tier = higher multiplier.</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-icon" style="background:rgba(47,184,112,0.15);">💼</div>
+          <h4 style="color:var(--green);">Monetize</h4>
+          <p>Real estate reports, insurance feeds, B2B APIs. Revenue before token launch.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     PROBLEM
+     ══════════════════════════════════ -->
+<section id="problem">
+  <div class="section-wrap">
+    <div class="reveal">
+      <span class="eyebrow">The Problem</span>
+      <div class="accent-bar"></div>
+      <h2 class="section-title">The market is broken.<br><span>We fix the incentive layer.</span></h2>
+    </div>
+    <div class="problem-grid reveal" style="margin-top:40px;">
+      <div class="problem-card p-red">
+        <div class="p-emoji">🏭</div>
+        <h3>Zero Contributor Rewards</h3>
+        <p>IQAir, The Weather Company, and Wunderground aggregate 250,000+ personal stations and sell B2B APIs at $999/month. Station owners earn exactly $0. A platform worth hundreds of millions, built entirely on free labor.</p>
+      </div>
+      <div class="problem-card p-gold">
+        <div class="p-emoji">🌫️</div>
+        <h3>No Data Trust Layer</h3>
+        <p>Africa has just 50 government AQ monitoring stations for 1.3 billion people. No verifiable, tamper-proof on-chain record of sensor data exists anywhere. Binary trust means no quality differentiation or premium pricing.</p>
+      </div>
+      <div class="problem-card p-purple">
+        <div class="p-emoji">🏠</div>
+        <h3>Blind Real Estate &amp; Insurance</h3>
+        <p>The $400B/year global property market makes decisions with zero access to verified hyperlocal air quality history. Buyers rely on city-level averages. Insurers price risk blind. Massive unpriced opportunity.</p>
+      </div>
+    </div>
+    <div class="insight-box reveal" style="margin-top:20px;">
+      <div class="icon">💡</div>
+      <p><strong>Core insight:</strong> 250,000+ personal weather stations already share data for free — to companies that monetize it without sharing revenue. Nobody has built the protocol layer that gives ownership, trust, and token rewards back to contributors. Until now.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     HOW IT WORKS
+     ══════════════════════════════════ -->
+<section id="how">
+  <div class="section-wrap">
+    <div class="reveal">
+      <span class="eyebrow">How It Works</span>
+      <div class="accent-bar"></div>
+      <h2 class="section-title">One protocol. Three trust tiers.<br><span>Infinite data sources.</span></h2>
+    </div>
+    <div class="steps-row reveal" style="margin-top:40px;">
+      <div class="step"><div class="step-num">Step 01</div><div class="step-icon">📡</div><h4>Connect</h4><p>Link any existing station via OAuth or API key. Netatmo, Ambient Weather, AirVisual — 2-min setup, no hardware purchase.</p></div>
+      <div class="step"><div class="step-num">Step 02</div><div class="step-icon">🔗</div><h4>Write On-Chain</h4><p>Every reading hashed, timestamped, written to Solana as a micro-transaction at sub-$0.001 cost.</p></div>
+      <div class="step"><div class="step-num">Step 03</div><div class="step-icon">⭐</div><h4>Build Trust Score</h4><p>Station earns on-chain reputation. Stake $STRAT to upgrade tier. Slashed for anomalies flagged by the oracle.</p></div>
+      <div class="step"><div class="step-num">Step 04</div><div class="step-icon">🪙</div><h4>Earn $STRAT</h4><p>Tokens distributed per verified submission. Tier 3 certified hardware earns 3× multiplier over Tier 1.</p></div>
+      <div class="step"><div class="step-num">Step 05</div><div class="step-icon">💰</div><h4>Buyers Pay</h4><p>B2B clients pay USDC → protocol burns $STRAT → mints Data Credits. Real revenue drives token value.</p></div>
+    </div>
+
+    <h3 class="reveal" style="font-family:var(--display);font-size:20px;font-weight:700;color:#fff;margin:48px 0 20px;">The Three-Tier Trust System</h3>
+    <div class="tiers-grid reveal">
+      <div class="tier-card tier-grey">
+        <div class="tier-header"><span class="tier-dot" style="background:#9AA0B0;"></span><h4 style="color:#9AA0B0;">Tier 1 — Community</h4></div>
+        <p>Unverified aggregated public data from Weather Underground and open government APIs. No user consent required. Lowest reward rate. Good for coverage, not certification.</p>
+        <span class="tier-tag" style="color:#9AA0B0;border-color:rgba(154,160,176,0.3);background:rgba(154,160,176,0.08);">Free API access · Read-only layer</span>
+      </div>
+      <div class="tier-card tier-blue">
+        <div class="tier-header"><span class="tier-dot" style="background:var(--blue);"></span><h4 style="color:var(--blue);">Tier 2 — Verified</h4></div>
+        <p>User-consented third-party stations (Netatmo, Ambient Weather, AirVisual). OAuth authorization, identity-linked, reputation staking active. Standard reward rate.</p>
+        <span class="tier-tag" style="color:var(--blue);border-color:rgba(74,158,232,0.3);background:rgba(74,158,232,0.08);">Standard API · Paid subscription</span>
+      </div>
+      <div class="tier-card tier-green">
+        <div class="tier-header"><span class="tier-dot" style="background:var(--green);"></span><h4 style="color:var(--green);">Tier 3 — Certified ✦</h4></div>
+        <p>straton Air Module hardware with cryptographic PoL + QoD attestation. Tamper-proof. The only tier usable for insurance underwriting, real estate certification, and municipal contracts. 3× reward.</p>
+        <span class="tier-tag" style="color:var(--green);border-color:rgba(47,184,112,0.3);background:rgba(47,184,112,0.08);">Premium API · Location Reports · Insurance feeds</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     MARKET OPPORTUNITY
+     ══════════════════════════════════ -->
+<section id="market">
+  <div class="section-wrap">
+    <div class="reveal">
+      <span class="eyebrow">Market Opportunity</span>
+      <div class="accent-bar"></div>
+      <h2 class="section-title">Start focused.<br><span>Scale exponentially.</span></h2>
+    </div>
+    <div class="market-grid reveal" style="margin-top:40px;">
+      <div>
+        <p style="font-size:15px;color:var(--muted);line-height:1.7;margin-bottom:32px;">STRATON enters at the intersection of two explosive trends: DePIN market cap grew from $5.2B → $19B in 12 months, and the environmental monitoring market hits $40B by 2030. We start with a defined beachhead and expand vertically.</p>
+        <div class="market-bars">
+          <div class="market-bar-item">
+            <div class="bar-swatch" style="background:var(--blue);"></div>
+            <div><div class="bar-label">SAM — $2.3B</div><div class="bar-desc">Global hyperlocal weather + AQ B2B data API market (2025). Growing 18% YoY. Source: MarketsandMarkets 2025.</div></div>
+          </div>
+          <div class="market-bar-item">
+            <div class="bar-swatch" style="background:var(--purple);"></div>
+            <div><div class="bar-label">SOM Year 1 — $4.7M</div><div class="bar-desc">12 enterprise API clients ($29K avg ARR) + 3,200 subscriptions ($147/mo) + 800 Location Reports ($49).</div></div>
+          </div>
+          <div class="market-bar-item">
+            <div class="bar-swatch" style="background:var(--green);"></div>
+            <div><div class="bar-label">SOM Year 3 — $38M</div><div class="bar-desc">Add parametric insurance feeds + municipal contracts + Air Module hardware + APAC expansion.</div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h4 style="font-family:var(--display);font-size:16px;font-weight:700;color:#fff;margin-bottom:16px;">Why Now — 4 Converging Forces</h4>
+        <div class="why-now-grid">
+          <div class="why-card"><div class="why-icon">🔗</div><h5>DePIN is mature</h5><p>Helium, Hivemapper, Grass prove token-reward model. Solana DePIN tooling is production-ready.</p></div>
+          <div class="why-card"><div class="why-icon">🤖</div><h5>AI needs real data</h5><p>AI climate + health apps starved for hyperlocal verified feeds. Straton becomes the oracle layer.</p></div>
+          <div class="why-card"><div class="why-icon">🏘️</div><h5>PropTech hunger</h5><p>Real estate platforms actively seek environmental risk scores. No verified hyperlocal AQ product exists.</p></div>
+          <div class="why-card"><div class="why-icon">📉</div><h5>Competitor failure</h5><p>Ambios launched on Solana, token crashed -97.5%. They proved supply. We build the demand side.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="metrics-strip reveal">
+      <div class="metric-box"><div class="m-num">250K+</div><div class="m-lbl">Existing PWS Supply</div></div>
+      <div class="metric-box"><div class="m-num">$40B</div><div class="m-lbl">Env Data Market 2030</div></div>
+      <div class="metric-box"><div class="m-num">$19B</div><div class="m-lbl">DePIN Market Cap</div></div>
+      <div class="metric-box"><div class="m-num">18%</div><div class="m-lbl">Market YoY Growth</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     COMPETITOR ANALYSIS
+     ══════════════════════════════════ -->
+<section id="competitor">
+  <div class="section-wrap">
+    <div class="reveal">
+      <span class="eyebrow">Competitor Analysis</span>
+      <div class="accent-bar"></div>
+      <h2 class="section-title">Fair landscape assessment.<br><span>We know the gap.</span></h2>
+      <p class="section-sub">We respect the competition. IQAir built something real. WeatherXM pioneered DePIN weather. Ambios proved Solana works for this use case. Here's an honest comparison — including our own weaknesses.</p>
+    </div>
+    <div class="comp-table-wrap reveal">
+      <table class="comp">
+        <thead>
+          <tr>
+            <th></th>
+            <th>IQAir / AirVisual</th>
+            <th>WeatherXM</th>
+            <th>Ambios (Ambient)</th>
+            <th class="straton-col">STRATON ✦</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="row-label">Chain</td><td>None (Web2)</td><td>Arbitrum</td><td>Solana</td><td class="straton-col">Solana</td></tr>
+          <tr><td class="row-label">Focus</td><td>Air quality</td><td>Weather only</td><td>Air quality</td><td class="straton-col">AQ + Weather combined</td></tr>
+          <tr><td class="row-label">Est. Revenue</td><td>~$38M ARR</td><td>~$2M ARR</td><td>&lt;$200K ARR</td><td class="straton-col">Pre-revenue (honest)</td></tr>
+          <tr><td class="row-label">Stations / Nodes</td><td>80,000+</td><td>9,500+</td><td>7,500</td><td class="straton-col">0 — bootstrapping</td></tr>
+          <tr class="highlight-row"><td class="row-label">3rd-Party Hardware</td><td><span class="c-check">✓</span> sensor-agnostic</td><td><span class="c-cross">✗</span> own HW only</td><td><span class="c-cross">✗</span> own HW only</td><td class="straton-col"><span class="c-star">★</span> Core strategy + Air Module</td></tr>
+          <tr class="highlight-row"><td class="row-label">Trust Tiers</td><td><span class="c-cross">✗</span> binary quality</td><td><span class="c-cross">✗</span> binary quality</td><td><span class="c-cross">✗</span> binary quality</td><td class="straton-col"><span class="c-star">★</span> 3-tier on-chain</td></tr>
+          <tr class="highlight-row"><td class="row-label">RE / Insurance GTM</td><td><span class="c-cross">✗</span> none</td><td><span class="c-cross">✗</span> none</td><td><span class="c-cross">✗</span> none</td><td class="straton-col"><span class="c-star">★</span> Primary GTM</td></tr>
+          <tr><td class="row-label">Token Health</td><td>N/A (Web2)</td><td><span class="c-warn">▼ weak demand</span></td><td><span class="c-cross">▼▼ -97.5% crash</span></td><td class="straton-col">TBD — demand-first TGE</td></tr>
+          <tr><td class="row-label">Total Raised</td><td>Bootstrapped</td><td>$12.7M total</td><td>$2M seed</td><td class="straton-col">Pre-seed open: $650K</td></tr>
+          <tr><td class="row-label">Key Strength</td><td>Scale, brand, revenue</td><td>DePIN weather pioneer</td><td>Solana-native, 7.5K sensors</td><td class="straton-col">Hybrid model + defined verticals</td></tr>
+          <tr><td class="row-label">Key Weakness</td><td>Can't tokenize (cannibalize)</td><td>No AQ, wrong chain, no 3rd-party HW</td><td>No demand-side GTM strategy</td><td class="straton-col">Pre-revenue, unproven traction</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="comp-note reveal">★ Highlighted rows = straton' structural differentiation. Ambios data from CoinGecko/Dune March 2026. WeatherXM/IQAir from public reports. straton pre-revenue status acknowledged honestly.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     TECH STRUCTURE
+     ══════════════════════════════════ -->
+<section id="tech">
+  <div class="section-wrap">
+    <div class="reveal">
+      <span class="eyebrow">Tech Structure</span>
+      <div class="accent-bar"></div>
+      <h2 class="section-title">Four clean layers.<br><span>No unnecessary complexity.</span></h2>
+    </div>
+    <div class="tech-grid reveal" style="margin-top:40px;">
+      <div class="layers">
+        <div class="layer layer-blue">
+          <div class="l-eyebrow">Layer 4 — Application</div>
+          <h4>Location Reports · B2B API · Mobile App · Dashboard</h4>
+          <p>AI-powered anomaly detection validates cross-sensor consistency. One engineer + LLM stack replaces a 4-person data science team. 80% cost reduction vs 2022 comparable setup.</p>
+        </div>
+        <div class="layer-connector" style="background:var(--blue);"></div>
+        <div class="layer layer-mid">
+          <div class="l-eyebrow">Layer 3 — Oracle &amp; Validation</div>
+          <h4>Proof of Location · Quality of Data · Reputation Staking</h4>
+          <p>Cross-references readings with NOAA and Copernicus satellite feeds. Slashes staked $STRAT on persistent anomalies. Assigns and updates on-chain Trust Score per station.</p>
+        </div>
+        <div class="layer-connector" style="background:var(--mid);"></div>
+        <div class="layer layer-purple">
+          <div class="l-eyebrow">Layer 2 — Solana Protocol</div>
+          <h4>$STRAT Token · Burn-Mint Equilibrium · Data Credits · Smart Contracts</h4>
+          <p>Solana programs handle token emission, staking, slashing, and Data Credit minting. Sub-$0.001 per on-chain write. 50K stations = 144M+ daily txns — only Solana scales this economically.</p>
+        </div>
+        <div class="layer-connector" style="background:var(--purple);"></div>
+        <div class="layer layer-dark">
+          <div class="l-eyebrow">Layer 1 — Hardware &amp; Integrations</div>
+          <h4>Air Module (ESP32 + PMS5003) · Netatmo / Ambient / AirVisual APIs · Open Firmware SDK</h4>
+          <p>Third-party stations connect via OAuth. Air Module provides Tier 3 certified data with hardware attestation chip. Open-source firmware plugin. Manufactured in APAC at ~$40/unit.</p>
+        </div>
+      </div>
+      <div class="tech-right">
+        <div class="tech-card">
+          <h4>⚡ Why Solana — Not Arbitrum</h4>
+          <p>Environmental data writes happen every 5 minutes per station. At 50,000 stations that's 144M+ daily transactions. WeatherXM on Arbitrum pays 10–50× more per write. Solana at &lt;$0.001/tx is the only economically viable chain for this use case at scale.</p>
+        </div>
+        <div class="tech-card">
+          <h4>🤖 AI Validation — 2026 Structural Advantage</h4>
+          <p>The entire data validation pipeline that previously required a dedicated data science team now runs on AI agents + LLM APIs. Automated anomaly detection, cross-sensor consistency checks, and Location Report narrative generation — at 80% cost reduction.</p>
+        </div>
+        <div class="tech-card">
+          <h4>🔩 Air Module Hardware Specs</h4>
+          <div class="spec-grid">
+            <div class="spec-item"><span class="spec-key">MCU: </span><span class="spec-val">ESP32-S3</span></div>
+            <div class="spec-item"><span class="spec-key">AQ Sensor: </span><span class="spec-val">PMS5003 (PM2.5/PM10)</span></div>
+            <div class="spec-item"><span class="spec-key">PoL: </span><span class="spec-val">HW attestation chip</span></div>
+            <div class="spec-item"><span class="spec-key">BOM Cost: </span><span class="spec-val">~$40 Shenzhen</span></div>
+            <div class="spec-item"><span class="spec-key">Connectivity: </span><span class="spec-val">WiFi / LoRa option</span></div>
+            <div class="spec-item"><span class="spec-key">Power: </span><span class="spec-val">USB-C / solar option</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     GTM STRATEGY
+     ══════════════════════════════════ -->
+<section id="gtm">
+  <div class="section-wrap">
+    <div class="reveal">
+      <span class="eyebrow">Go-To-Market Strategy</span>
+      <div class="accent-bar"></div>
+      <h2 class="section-title">Not ideas —<br><span>a repeatable acquisition engine.</span></h2>
+    </div>
+    <div class="gtm-phases reveal" style="margin-top:40px;">
+      <div class="phase-card" style="border-top-color:var(--purple);">
+        <div class="phase-num">Phase 1 · Month 1–4</div>
+        <div class="phase-track" style="color:var(--purple);border-color:rgba(123,108,246,0.3);background:rgba(123,108,246,0.1);">Supply</div>
+        <h4>Build the network</h4>
+        <div class="phase-target" style="color:var(--purple);">→ 5,000 stations</div>
+        <p>PWS owners on Reddit, Netatmo forums, Weather Underground, Home Assistant Discord.</p>
+        <ul><li>Earn $STRAT for existing data</li><li>OAuth setup in 2 minutes</li><li>Referral codes + earnings calculator</li><li>1 community post/week/platform</li></ul>
+      </div>
+      <div class="phase-card" style="border-top-color:var(--blue);">
+        <div class="phase-num">Phase 2 · Month 2–6</div>
+        <div class="phase-track" style="color:var(--blue);border-color:rgba(74,158,232,0.3);background:rgba(74,158,232,0.1);">Demand</div>
+        <h4>Sign first clients</h4>
+        <div class="phase-target" style="color:var(--blue);">→ 3 API clients</div>
+        <p>PropTech platforms: PropertyGuru, REA Group, Zillow ecosystem. APAC RE tech conferences.</p>
+        <ul><li>Location Report API + white-label badge</li><li>$299/mo starter, free 30-day trial</li><li>Integration sandbox + direct BD</li><li>Land 1 anchor partner first</li></ul>
+      </div>
+      <div class="phase-card" style="border-top-color:var(--mid);">
+        <div class="phase-num">Phase 3 · Month 4–10</div>
+        <div class="phase-track" style="color:var(--mid);border-color:rgba(98,133,239,0.3);background:rgba(98,133,239,0.1);">Hardware</div>
+        <h4>Certify the data</h4>
+        <div class="phase-target" style="color:var(--mid);">→ 800 Air Modules</div>
+        <p>Station upgraders + Solana DePIN community. Existing Tier 2 contributors seeking higher yield.</p>
+        <ul><li>Air Module at cost $45</li><li>Certified = 3× reward multiplier</li><li>Token staking required on activation</li><li>500-unit first production batch</li></ul>
+      </div>
+      <div class="phase-card" style="border-top-color:var(--green);">
+        <div class="phase-num">Phase 4 · Month 8–18</div>
+        <div class="phase-track" style="color:var(--green);border-color:rgba(47,184,112,0.3);background:rgba(47,184,112,0.1);">Institutional</div>
+        <h4>Land anchor deals</h4>
+        <div class="phase-target" style="color:var(--green);">→ 2 city pilots</div>
+        <p>Municipalities, schools, insurers. Smart city conferences: Singapore, Tokyo, Seoul.</p>
+        <ul><li>Certify their existing sensors</li><li>Split token revenue with city dept</li><li>90-day free POC → full contract</li><li>Reinsurance forum BD pipeline</li></ul>
+      </div>
+    </div>
+    <div class="gtm-metrics reveal">
+      <div class="metric-box"><div class="m-num">5,000</div><div class="m-lbl">Nodes Target M18</div></div>
+      <div class="metric-box"><div class="m-num">$147K</div><div class="m-lbl">ARR Target M12</div></div>
+      <div class="metric-box"><div class="m-num">3×</div><div class="m-lbl">Certified Node Reward</div></div>
+      <div class="metric-box"><div class="m-num">2 min</div><div class="m-lbl">Onboarding Time</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     BUSINESS MODEL & TOKENOMICS
+     ══════════════════════════════════ -->
+<section id="bizmodel">
+  <div class="section-wrap">
+    <div class="reveal">
+      <span class="eyebrow">Business Model &amp; Tokenomics</span>
+      <div class="accent-bar"></div>
+      <h2 class="section-title">Revenue first.<br><span>Token flywheel second.</span></h2>
+    </div>
+    <div class="biz-grid reveal" style="margin-top:40px;">
+      <div class="rev-streams">
+        <div class="rev-stream rev-blue"><div class="rev-icon" style="background:rgba(74,158,232,0.15);">🔌</div><div><h4>API Subscriptions</h4><p>Free → $147/mo Startup → $999/mo Enterprise. Tiered B2B access by volume and data quality level.</p></div></div>
+        <div class="rev-stream rev-green"><div class="rev-icon" style="background:rgba(47,184,112,0.15);">📍</div><div><h4>Location Reports</h4><p>$49 one-time per property address. AI-generated, blockchain-certified 12–24 month AQ history. "Carfax for properties."</p></div></div>
+        <div class="rev-stream rev-purple"><div class="rev-icon" style="background:rgba(123,108,246,0.15);">🛡️</div><div><h4>Insurance Data Feeds</h4><p>Per-policy licensing for parametric insurance. Tier 3 certified oracle only. $50K–$500K/year per insurer.</p></div></div>
+        <div class="rev-stream rev-mid"><div class="rev-icon" style="background:rgba(98,133,239,0.15);">🔩</div><div><h4>Air Module Hardware</h4><p>Sold at cost ~$45. Revenue via required $STRAT staking on activation. Growth engine, not profit center.</p></div></div>
+        <div class="rev-stream rev-gold"><div class="rev-icon" style="background:rgba(255,186,77,0.15);">🏛️</div><div><h4>Municipal Contracts</h4><p>Annual licensing for city sensor certification and on-chain publication. Split token revenue with public health departments.</p></div></div>
+      </div>
+      <div class="token-panel">
+        <div class="flywheel">
+          <h4>The $STRAT Flywheel</h4>
+          <div class="fw-row">
+            <span class="fw-item fw-blue">More Sensors</span><span class="fw-arrow">→</span>
+            <span class="fw-item fw-blue">Richer Data</span><span class="fw-arrow">→</span>
+            <span class="fw-item fw-blue">More Buyers</span>
+          </div>
+          <div class="fw-row" style="padding-left:8px;"><span class="fw-arrow">↓</span></div>
+          <div class="fw-row">
+            <span class="fw-item fw-green">Better Rewards</span><span class="fw-arrow">←</span>
+            <span class="fw-item fw-purple">Token ↑</span><span class="fw-arrow">←</span>
+            <span class="fw-item fw-purple">Burns $STRAT</span>
+          </div>
+        </div>
+        <div class="glass-card" style="padding:20px;">
+          <div class="token-details">
+            <div class="td-row"><span class="td-key">Use cases</span><span class="td-val">Earn · Stake · Burn → Data Credits · Govern</span></div>
+            <div class="td-row"><span class="td-key">Data Credits</span><span class="td-val">Stable USD-priced, non-transferable. Created by burning $STRAT.</span></div>
+            <div class="td-row"><span class="td-key">Total Supply</span><span class="td-val">1B $STRAT · 40% mining · 20% team (4yr vest)</span></div>
+            <div class="td-row"><span class="td-key">TGE Timing</span><span class="td-val">After 5,000 nodes + $100K ARR proven. Points bootstrap first.</span></div>
+            <div class="td-row"><span class="td-key">Reference model</span><span class="td-val">Helium BME · Grass points-first TGE approach</span></div>
+          </div>
+        </div>
+        <div class="ambios-lesson">
+          <h5>⚠ The Ambios Lesson</h5>
+          <p>Ambios launched $AMB before building revenue. ATH $0.04 → $0.001 (-97.5%). No B2B demand = no burn = no token value. straton launches $STRAT only after $100K ARR is live and verifiable on-chain.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     ROADMAP
+     ══════════════════════════════════ -->
+<section id="roadmap">
+  <div class="section-wrap">
+    <div class="reveal">
+      <span class="eyebrow">Roadmap</span>
+      <div class="accent-bar"></div>
+      <h2 class="section-title">Milestone-driven.<br><span>No hype. Just verifiable proof.</span></h2>
+    </div>
+    <div class="roadmap-grid reveal">
+      <div class="rm-card">
+        <div class="rm-dot" style="background:var(--purple);box-shadow:0 0 16px rgba(123,108,246,0.5);">Q4</div>
+        <div class="rm-quarter">2026</div>
+        <h4 style="color:var(--purple);">Foundation</h4>
+        <ul>
+          <li>Protocol MVP on Solana devnet</li>
+          <li>Netatmo + Ambient integrations live</li>
+          <li>500 beta station contributors</li>
+          <li>Air Module v1 prototype (50 units)</li>
+        </ul>
+        <span class="rm-milestone" style="background:rgba(123,108,246,0.12);color:var(--purple);">💰 Pre-seed $650K closes</span>
+      </div>
+      <div class="rm-card">
+        <div class="rm-dot" style="background:var(--mid);">Q2</div>
+        <div class="rm-quarter">2027</div>
+        <h4 style="color:var(--mid);">Traction</h4>
+        <ul>
+          <li>Mainnet + public explorer map live</li>
+          <li>2,000+ active stations</li>
+          <li>Location Report beta product</li>
+          <li>1st PropTech API pilot signed</li>
+        </ul>
+        <span class="rm-milestone" style="background:rgba(98,133,239,0.12);color:var(--mid);">📊 First $12K MRR</span>
+      </div>
+      <div class="rm-card">
+        <div class="rm-dot" style="background:var(--blue);box-shadow:0 0 16px rgba(74,158,232,0.4);">Q4</div>
+        <div class="rm-quarter">2027</div>
+        <h4 style="color:var(--blue);">Scale</h4>
+        <ul>
+          <li>5,000 active stations worldwide</li>
+          <li>Air Module production batch 500u</li>
+          <li>1st municipal pilot APAC</li>
+          <li>Insurance data feed pilot live</li>
+        </ul>
+        <span class="rm-milestone" style="background:rgba(74,158,232,0.12);color:var(--blue);">🚀 Seed raise $2.5M opens</span>
+      </div>
+      <div class="rm-card">
+        <div class="rm-dot" style="background:linear-gradient(135deg,var(--blue),var(--purple));">Q1</div>
+        <div class="rm-quarter">2028</div>
+        <h4 style="color:var(--green);">Token Launch</h4>
+        <ul>
+          <li>TGE: $STRAT on Solana</li>
+          <li>15,000+ stations, 30+ countries</li>
+          <li>$100K+ ARR proven before TGE</li>
+          <li>Noise + light pollution expansion</li>
+        </ul>
+        <span class="rm-milestone" style="background:rgba(47,184,112,0.12);color:var(--green);">🌍 Series A readiness</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     FUNDRAISING
+     ══════════════════════════════════ -->
+<section id="fundraising">
+  <div class="section-wrap">
+    <div class="reveal">
+      <span class="eyebrow">Fundraising &amp; Usage</span>
+      <div class="accent-bar"></div>
+      <h2 class="section-title">Pre-Seed: <span>$650,000</span></h2>
+      <p class="section-sub">SAFE with token warrants · 18-month runway · APAC-based team · Series A-ready at Q4 2026 milestones</p>
+    </div>
+    <div class="fund-grid reveal">
+      <div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;">Capital Allocation</div>
+        <div class="alloc-bar">
+          <div style="width:34%;background:var(--blue);"></div>
+          <div style="width:18%;background:var(--mid);"></div>
+          <div style="width:12%;background:var(--purple);"></div>
+          <div style="width:11%;background:var(--green);"></div>
+          <div style="width:10%;background:#FFBA4D;"></div>
+          <div style="width:8%;background:#FF8A94;"></div>
+          <div style="width:7%;background:var(--muted);opacity:.5;"></div>
+        </div>
+        <div class="alloc-items">
+          <div class="alloc-item"><div class="alloc-left"><div class="alloc-swatch" style="background:var(--blue);"></div><span>Team salaries (3 FTE, APAC)</span></div><span><span class="alloc-amount">$221,000</span><span class="alloc-pct">34%</span></span></div>
+          <div class="alloc-item"><div class="alloc-left"><div class="alloc-swatch" style="background:var(--mid);"></div><span>Protocol dev + security audit</span></div><span><span class="alloc-amount">$117,000</span><span class="alloc-pct">18%</span></span></div>
+          <div class="alloc-item"><div class="alloc-left"><div class="alloc-swatch" style="background:var(--purple);"></div><span>Air Module prototyping (200u)</span></div><span><span class="alloc-amount">$78,000</span><span class="alloc-pct">12%</span></span></div>
+          <div class="alloc-item"><div class="alloc-left"><div class="alloc-swatch" style="background:var(--green);"></div><span>AI infra + validation stack</span></div><span><span class="alloc-amount">$71,000</span><span class="alloc-pct">11%</span></span></div>
+          <div class="alloc-item"><div class="alloc-left"><div class="alloc-swatch" style="background:#FFBA4D;"></div><span>Legal + token structure</span></div><span><span class="alloc-amount">$65,000</span><span class="alloc-pct">10%</span></span></div>
+          <div class="alloc-item"><div class="alloc-left"><div class="alloc-swatch" style="background:#FF8A94;"></div><span>Community + marketing</span></div><span><span class="alloc-amount">$52,000</span><span class="alloc-pct">8%</span></span></div>
+          <div class="alloc-item"><div class="alloc-left"><div class="alloc-swatch" style="background:var(--muted);opacity:.6;"></div><span>Reserve buffer</span></div><span><span class="alloc-amount">$46,000</span><span class="alloc-pct">7%</span></span></div>
+        </div>
+        <div class="fund-totals">
+          <div class="fund-row primary"><span class="fund-label">Total Pre-Seed Ask</span><span class="fund-val">$650,000</span></div>
+          <div class="fund-row secondary"><span class="fund-label">Series A Target (Q4 2026)</span><span class="fund-val">$2.5M at $15M pre</span></div>
+        </div>
+      </div>
+      <div class="goals-panel">
+        <div style="font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px;">Goal → Action → Need</div>
+        <div class="goal-card">
+          <h4>Goal: 5,000 stations live</h4>
+          <div class="goal-arrow">→ Network density enables Location Reports revenue</div>
+          <p>Action: 3 third-party integrations + community campaign<br>Need: $52K marketing + $117K engineering</p>
+        </div>
+        <div class="goal-card">
+          <h4>Goal: $100K ARR before TGE</h4>
+          <div class="goal-arrow">→ Token credibility and Series A unlock</div>
+          <p>Action: 3 API clients + 800 Location Reports + 1 municipal pilot<br>Need: $65K legal (contracts) + BD time</p>
+        </div>
+        <div class="goal-card">
+          <h4>Goal: Air Module v1 shipped</h4>
+          <div class="goal-arrow">→ Tier 3 data quality unlocks insurance and RE verticals</div>
+          <p>Action: Shenzhen manufacturing, 500 units batch 1<br>Need: $78K hardware + $71K AI validation stack</p>
+        </div>
+        <div class="goal-card" style="background:rgba(123,108,246,0.1);border-color:rgba(123,108,246,0.3);">
+          <h4 style="color:var(--purple);">Series A Trigger — Q4 2026</h4>
+          <div class="goal-arrow" style="color:var(--purple);">5,000 nodes + $100K ARR + insurance pilot live</div>
+          <p>Comparable: WeatherXM raised $7.7M Series A at similar traction. Target: $2.5M at $15M pre-money.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     TEAM
+     ══════════════════════════════════ -->
+<section id="team">
+  <div class="section-wrap tight">
+    <div class="reveal">
+      <span class="eyebrow">Team</span>
+      <div class="accent-bar"></div>
+      <h2 class="section-title">The right people<br><span>to execute this.</span></h2>
+    </div>
+    <div class="team-grid reveal" style="margin-top:40px;">
+      <div class="team-card">
+        <div class="team-avatar" style="background:linear-gradient(135deg,var(--blue),var(--mid));">FC</div>
+        <h4>[Founder / CEO]</h4>
+        <div class="team-role">Founder &amp; CEO</div>
+        <p>Protocol architecture, BD &amp; strategy. Background: Web3 / DePIN / Climate tech. APAC network.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar" style="background:linear-gradient(135deg,var(--purple),var(--mid));">CT</div>
+        <h4>[CTO]</h4>
+        <div class="team-role">Chief Technology Officer</div>
+        <p>Solana smart contracts + firmware engineering. Background: Embedded systems + blockchain infrastructure.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar" style="background:linear-gradient(135deg,var(--green),var(--blue));">BD</div>
+        <h4>[Head of BD]</h4>
+        <div class="team-role">Head of Business Development</div>
+        <p>Enterprise sales, APAC partnerships. PropTech / B2B SaaS background. Existing RE platform relationships.</p>
+      </div>
+    </div>
+    <div class="advisor-box reveal">
+      <h4>Advisors (in discussion)</h4>
+      <p>DePIN ecosystem veterans · Climate data scientist · APAC PropTech operator · Solana Foundation connection</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     CLOSING
+     ══════════════════════════════════ -->
+<section id="closing">
+  <div class="closing-glow"></div>
+  <div class="closing-inner">
+    <img src="images/symbol.png" style="width:80px;height:80px;margin:0 auto 28px;display:block;animation:float 6s ease-in-out infinite;" alt="straton Symbol">
+    <h2>Ready to build the data layer<br><span>the planet actually needs.</span></h2>
+    <p>Pre-Seed Round Open · $650,000 SAFE with Token Warrants · APAC-based Team</p>
+    <div class="contact-card">
+      <a href="mailto:stratonprotocol@pm.me">stratonprotocol@pm.me</a>
+      <div class="c-sub">straton.network ·  · Built on Solana</div>
+    </div>
+    <div class="closing-pills">
+      <span class="pill pill-blue">DePIN</span>
+      <span class="pill pill-blue">AQ + Weather</span>
+      <span class="pill pill-purple">Real Estate Oracle</span>
+      <span class="pill pill-purple">Insurance Data</span>
+      <span class="pill pill-blue">Solana-Native</span>
+      <span class="pill pill-green">$STRAT</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     FOOTER
+     ══════════════════════════════════ -->
+<footer>
+  <span>© 2026 straton Protocol · Environmental Intelligence</span>
+  <span>Built on Solana · DePIN · Pre-Seed Stage</span>
+  <span>Solana Bootcamp APAC 2026</span>
+</footer>
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT
+     ══════════════════════════════════ -->
+<script>
+/* ─── PARTICLE CANVAS ─────────────────────────────────────────
+   Draws 120 tiny glowing dots that float slowly across the screen.
+   Entirely drawn by JS — no images needed.
+   ─────────────────────────────────────────────────────────── */
+const canvas = document.getElementById('particles');
+const ctx    = canvas.getContext('2d');
+let W, H;
+
+function resizeCanvas() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+class Particle {
+  constructor() { this.reset(true); }
+  reset(initial) {
+    this.x    = Math.random() * W;
+    this.y    = initial ? Math.random() * H : (Math.random() < 0.5 ? 0 : H);
+    this.vx   = (Math.random() - 0.5) * 0.3;
+    this.vy   = (Math.random() - 0.5) * 0.3;
+    this.life = 0;
+    this.maxL = 0.5 + Math.random() * 0.5;
+    this.r    = 0.8 + Math.random() * 1.8;
+    this.col  = Math.random() > 0.5 ? '74,158,232' : '123,108,246';
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy; this.life += 0.004;
+    if (this.life > this.maxL || this.x < -10 || this.x > W+10 || this.y < -10 || this.y > H+10)
+      this.reset(false);
+  }
+  draw() {
+    const alpha = Math.sin((this.life / this.maxL) * Math.PI) * 0.55;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${this.col},${alpha})`;
+    ctx.fill();
+  }
+}
+
+const particles = Array.from({ length: 120 }, () => new Particle());
+
+(function animate() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animate);
+})();
+
+/* ─── SCROLL REVEAL ──────────────────────────────────────────
+   Any element with class="reveal" fades + slides up when it
+   enters the viewport. The IntersectionObserver adds class
+   "visible" which triggers the CSS transition.
+   ─────────────────────────────────────────────────────────── */
+const revealObs = new IntersectionObserver(
+  entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
+  { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
+);
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+/* ─── ACTIVE NAV HIGHLIGHT ───────────────────────────────────
+   Highlights the matching nav link as you scroll through sections.
+   ─────────────────────────────────────────────────────────── */
+const sections  = document.querySelectorAll('section[id]');
+const navLinks  = document.querySelectorAll('.nav-links a');
+
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 80) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+}, { passive: true });
+</script>
+</body>
+</html>
